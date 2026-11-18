@@ -1,0 +1,26 @@
+services:
+  garmin-mcp:
+    image: garmin-mcp:2.0
+    pull_policy: never
+    container_name: garmin-mcp
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:rw,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 200
+    user: "1001:1001"
+    environment:
+      BASE_URL: https://garminmcp.example.com
+      OIDC_DISCOVERY_URL: https://auth.example.com/application/o/mcp-garmin/.well-known/openid-configuration
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      MASTER_KEY: ${MASTER_KEY}      # openssl rand -base64 32 -- keep a copy in your password manager
+    volumes:
+      - ./data:/data                  # keys.db (encrypted) + OAuth state; chmod 700, back it up
+    networks: [proxy]
+networks:
+  proxy:
+    external: true
+    name: nas
