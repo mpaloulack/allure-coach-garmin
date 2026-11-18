@@ -61,6 +61,9 @@ def build(cfg: Config) -> FastMCP:
         client_storage=oauth_store,
         allowed_client_redirect_uris=["https://claude.ai/*", "https://claude.com/*"],
         required_scopes=["openid", "email"],
+        # offline_access makes the identity provider issue a refresh token, so the short-lived
+        # upstream access token (5 min by default in authentik) is renewed instead of expiring.
+        extra_authorize_params={"scope": "openid email profile offline_access"},
         require_authorization_consent="remember",
     )
     mcp = FastMCP("garmin", auth=auth)
