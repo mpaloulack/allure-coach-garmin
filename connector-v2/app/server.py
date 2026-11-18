@@ -9,7 +9,6 @@ from cryptography.fernet import Fernet
 from fastmcp import FastMCP
 from fastmcp.server.auth.oidc_proxy import OIDCProxy
 from fastmcp.server.dependencies import get_access_token
-from garmin_personal_api import PersonalApiAuthenticator
 from garmin_personal_mcp import garmin_client
 from garmin_personal_mcp import server as garmin_server
 from key_value.aio.stores.filetree import FileTreeStore
@@ -18,20 +17,31 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from .config import Config, derive
+from . import tokens
 from .store import KeyStore
 from .web import Web
 
 log = logging.getLogger("garmin-coach")
 
 
-def verify_key(api_key: str) -> bool:
-    """Exchange the key for a bearer token: cheap proof that Garmin accepts it."""
+def verify_key(api_key: str) -> str | None:
+    """Exchange the key for a bearer token: cheap proof that Garmin accepts it.
+
+    Returns None when accepted, otherwise a short reason (never the key itself).
+    """
     try:
-        with PersonalApiAuthenticator() as a:
+        with tokens.authenticator(api_key) as a:
             a.obtain_token(api_key, force_refresh=True)
-        return True
-    except Exception:  # noqa: BLE001 - any failure means "not usable"
-        return False
+        return None
+    except Exception as exc:  # noqa: BLE001
+        status = getattr(exc, "status_code", None)
+        log.warning("key verification failed: %s status=%s len=%d",
+                    type(exc).__name__, status, len(api_key))
+        if status in (400, 401, 403):
+            return f"Garmin rejected this key (HTTP {status}). Check it was copied in full, or create a new one."
+        if status == 429:
+            return "Garmin is rate limiting requests. Wait a minute and try again."
+        return f"Could not verify the key with Garmin ({type(exc).__name__}). Try again later."
 
 
 def build(cfg: Config) -> FastMCP:
@@ -68,9 +78,11 @@ def build(cfg: Config) -> FastMCP:
             raise garmin_client.ApiKeyError(
                 f"No Garmin key stored for you. Open {cfg.base_url}/my/key in a browser, "
                 "sign in and paste your key.")
+        tokens.current_key.set(key)
         return original(op, api_key=key)
 
     garmin_client.call = call_for_user
+    garmin_client.PersonalApiAuthenticator = tokens.for_current_key
 
     for t in garmin_server.mcp._tool_manager.list_tools():
         if t.name in cfg.blocked_tools:

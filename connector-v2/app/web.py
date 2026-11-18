@@ -16,6 +16,7 @@ from cryptography.fernet import Fernet, InvalidToken
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, RedirectResponse, Response
 
+from . import tokens
 from .config import Config, derive
 from .store import KeyStore
 
@@ -148,9 +149,10 @@ class Web:
         key = str(form.get("key", "")).strip()
         if not KEY_RE.match(key):
             return self._form(sess, "That does not look like a Garmin personal API key.", "err")
-        ok = await asyncio.to_thread(self.verify_key, key)
-        if not ok:
-            return self._form(sess, "Garmin rejected this key. Check it and try again.", "err")
+        problem = await asyncio.to_thread(self.verify_key, key)
+        if problem:
+            return self._form(sess, problem, "err")
+        tokens.forget(self.store.get(sess["e"]))
         self.store.set(sess["e"], key)
         return self._form(sess, "Key saved. You can use the connector now.")
 
@@ -158,6 +160,7 @@ class Web:
         sess, _, err = await self._post_guard(request)
         if err:
             return err
+        tokens.forget(self.store.get(sess["e"]))
         self.store.delete(sess["e"])
         return self._form(sess, "Key deleted.")
 

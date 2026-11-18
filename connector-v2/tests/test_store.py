@@ -38,3 +38,11 @@ def test_bad_master_key():
 def test_survives_reopen(tmp_path):
     make(tmp_path).set("a@x.org", "k1")
     assert make(tmp_path).get("a@x.org") == "k1"
+
+def test_token_cache_is_per_key_and_forgettable(tmp_path, monkeypatch):
+    import app.tokens as t
+    monkeypatch.setattr(t, "CACHE_DIR", tmp_path / "c")
+    a, b = t.authenticator("key-a" * 8), t.authenticator("key-b" * 8)
+    assert a.bearer_token_cache_file != b.bearer_token_cache_file
+    a.bearer_token_cache_file.write_text("x"); t.forget("key-a" * 8)
+    assert not a.bearer_token_cache_file.exists()
