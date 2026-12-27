@@ -1,7 +1,6 @@
 services:
   garmin-mcp:
-    image: garmin-mcp:2.0
-    pull_policy: never
+    image: ghcr.io/mpaloulack/allure-coach-garmin-connector:latest   # or pin X.Y.Z
     container_name: garmin-mcp
     restart: unless-stopped
     read_only: true

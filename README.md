@@ -57,7 +57,7 @@ See [`SECURITY.md`](SECURITY.md). In short:
 
 ## Using it from a phone (no PC)
 
-Friends without a computer can use Claude with their Garmin data through a small hosted connector: OAuth sign-in through your own identity provider, one Garmin personal API key per person, read-only. See [`connector/README.md`](connector/README.md). It is a homelab-grade setup, so read its limitations first.
+Friends without a computer can use Claude with their Garmin data through a small hosted connector: OAuth sign-in through your own identity provider, one Garmin personal API key per person, read-only. See [`connector-v2/README.md`](connector-v2/README.md). It is a homelab-grade setup, so read its limitations first.
 
 ## Differences from allure-coach
 
