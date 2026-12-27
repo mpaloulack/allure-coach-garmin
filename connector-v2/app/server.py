@@ -66,7 +66,7 @@ def build(cfg: Config) -> FastMCP:
         extra_authorize_params={"scope": "openid email profile offline_access"},
         require_authorization_consent="remember",
     )
-    mcp = FastMCP("garmin", auth=auth)
+    mcp = FastMCP("garmin", auth=auth, instructions=garmin_server.INSTRUCTIONS)
 
     # --- per-request key: replace the single-user lookup of garmin-personal-mcp ---
     original = garmin_client.call

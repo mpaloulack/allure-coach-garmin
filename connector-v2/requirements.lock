@@ -465,9 +465,9 @@ garmin-connect-personal-api-python==1.0.0 \
     --hash=sha256:75a3b64083b2f176ca4d68cfb5bf731fcb1aaa82c63fe9239dbd5ec7215a08aa \
     --hash=sha256:a709a7836651f173f7b82a22074cb96def9caf7c17ee41fdfaa6d40657c5711b
     # via garmin-personal-mcp
-garmin-personal-mcp==0.3.0 \
-    --hash=sha256:1a3601c65fdfce2c88c13baddda52c759c300f85f132d17f681b5a719bd03789 \
-    --hash=sha256:54b10ff9297d835793672b6232033642e7692a168e55b6b663c9e320741a6f29
+garmin-personal-mcp==0.7.0 \
+    --hash=sha256:9a3b42d3d9372d6d04e8bb8a0d73ee3d767f78d75302012b3f5fb2cd7c710c5c \
+    --hash=sha256:c9be18c08ff423365ae7143540f84cf96d6978cc47e42c886adc6ebfc9432fb7
     # via -r requirements.in
 griffelib==2.4.1 \
     --hash=sha256:40c028dd2e623f464423f0e11e3c553158f1cf4f1368239a370534d73e1407ff \
